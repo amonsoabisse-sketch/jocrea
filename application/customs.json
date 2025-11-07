@@ -1,0 +1,24 @@
+{
+    "elements": {},
+    "attributes": {
+        "th:text": {
+            "context": "td"
+        },
+        "th:if": {
+            "context": "tr"
+        },
+        "th:action": {
+            "context": "form"
+        },
+        "th:src": {
+            "context": "script"
+        },
+        "th:href": {},
+        "th:each": {
+            "context": "tr"
+        },
+        "th:field": {
+            "context": "input"
+        }
+    }
+}

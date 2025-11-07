@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Saisie Commande</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto&display=swap" rel="stylesheet">
+    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f4f6f8;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            width: 80%;
+            max-width: 900px;
+            margin: 40px auto;
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.15);
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        label {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        input, select {
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+        }
+
+        input[readonly] {
+            background-color: #e9ecef;
+        }
+
+        button {
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background-color: #007bff;
+            color: #fff;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 30px;
+        }
+
+        th, td {
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+            text-align: center;
+        }
+
+        th {
+            background-color: #007bff;
+            color: white;
+        }
+
+        a {
+            margin: 0 5px;
+            text-decoration: none;
+            color: #007bff;
+            font-weight: bold;
+        }
+
+        a:hover {
+            color: #0056b3;
+        }
+
+        .section {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .section h3 {
+            margin-top: 0;
+        }
+    </style>
+    <script>
+        function calculMontant() {
+            let quantite = document.getElementById("quantite").value || 0;
+            let prix = document.getElementById("prixUnitaire").value || 0;
+            document.getElementById("montant").value = (quantite * prix).toFixed(2);
+        }
+    </script>
+</head>
+<body>
+<div class="container">
+    <h2><i class="fas fa-shopping-cart"></i> Saisie Commande</h2>
+
+    <form th:action="@{/saisie-commande/save}" method="post" th:object="${commande}">
+        <div class="section">
+            <h3><i class="fas fa-user"></i> Sélection du Client</h3>
+            <label>Client :</label>
+            <select th:field="*{client}" required>
+                <option th:each="c : ${clients}" th:value="${c}" th:text="${c.nom + ' ' + c.prenom}"></option>
+            </select>
+        </div>
+
+        <div class="section">
+            <h3><i class="fas fa-box"></i> Informations Produit</h3>
+            <label>Produit :</label>
+            <input type="text" th:field="*{produit}" required>
+
+            <label>Quantité :</label>
+            <input type="number" id="quantite" th:field="*{quantite}" min="1" required oninput="calculMontant()">
+
+            <label>Prix Unitaire :</label>
+            <input type="number" id="prixUnitaire" th:field="*{prixUnitaire}" step="0.01" min="0" required oninput="calculMontant()">
+
+            <label>Montant :</label>
+            <input type="number" id="montant" th:field="*{montant}" step="0.01" readonly>
+        </div>
+
+        <button type="submit"><i class="fas fa-save"></i> Enregistrer</button>
+    </form>
+
+    <div class="section">
+        <h3><i class="fas fa-list"></i> Commandes Existantes</h3>
+        <table>
+            <tr>
+                <th>Client</th>
+                <th>Produit</th>
+                <th>Quantité</th>
+                <th>Prix Unitaire</th>
+                <th>Montant</th>
+                <th>Actions</th>
+            </tr>
+            <tr th:each="cmd : ${commandes}">
+                <td th:text="${cmd.client.nom + ' ' + cmd.client.prenom}"></td>
+                <td th:text="${cmd.produit}"></td>
+                <td th:text="${cmd.quantite}"></td>
+                <td th:text="${cmd.prixUnitaire}"></td>
+                <td th:text="${cmd.montant}"></td>
+                <td>
+                    <a th:href="@{/saisie-commande/edit/{id}(id=${cmd.id})}"><i class="fas fa-edit"></i> Modifier</a>
+                    <a th:href="@{/saisie-commande/delete/{id}(id=${cmd.id})}" onclick="return confirm('Supprimer cette commande ?')"><i class="fas fa-trash-alt"></i> Supprimer</a>
+                </td>
+            </tr>
+        </table>
+    </div>
+</div>
+</body>
+</html>

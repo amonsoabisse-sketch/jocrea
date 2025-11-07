@@ -1,0 +1,118 @@
+<!-- thymeleaf template -->
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestion des Livraisons - JOCREA</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css}">
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container-fluid">
+        <!-- ✅ Le logo ramène à la page d'accueil -->
+        <a class="navbar-brand" th:href="@{/home}">JOCREA</a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/livraisons}">Livraisons</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/commandes}">Commandes</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/home}">Home</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+
+<div class="container py-5">
+    <h2 class="mb-4 text-center text-primary">Gestion des Livraisons</h2>
+
+    <!-- ✅ FORMULAIRE AJOUT LIVRAISON -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-primary text-white">Nouvelle Livraison</div>
+        <div class="card-body">
+            <form th:action="@{/livraisons/save}" th:object="${livraison}" method="post">
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Commande :</label>
+                        <select class="form-select" name="commandeId" required>
+                            <option value="">-- Sélectionner une commande --</option>
+                            <option th:each="c : ${commandes}" 
+                                    th:value="${c.id}" 
+                                    th:text="${'Commande #' + c.id + ' - ' + c.produit}"></option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Livreur :</label>
+                        <select class="form-select" name="livreurId" required>
+                            <option value="">-- Sélectionner un livreur --</option>
+                            <option th:each="m : ${membres}" 
+                                    th:value="${m.id}" 
+                                    th:text="${m.nom + ' ' + m.prenom}"></option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Statut :</label>
+                        <input type="text" class="form-control" th:field="*{statut}" placeholder="ex : En cours / Livrée" required>
+                    </div>
+                </div>
+
+                <div class="text-end">
+                    <button type="submit" class="btn btn-success">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ✅ TABLEAU DES LIVRAISONS -->
+    <div class="card shadow-sm">
+        <div class="card-header bg-secondary text-white">Liste des Livraisons</div>
+        <div class="card-body">
+            <table class="table table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Commande</th>
+                        <th>Livreur</th>
+                        <th>Statut</th>
+                        <th>Date Livraison</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="l : ${livraisons}">
+                        <td th:text="${l.id}"></td>
+                        <td th:text="${l.commande != null ? 'Commande #' + l.commande.id : 'Aucune'}"></td>
+                        <td th:text="${l.livreur != null ? l.livreur.nom + ' ' + l.livreur.prenom : 'Non assigné'}"></td>
+                        <td th:text="${l.statut}"></td>
+                        <td th:text="${#temporals.format(l.dateLivraison, 'dd/MM/yyyy HH:mm')}"></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(livraisons)}">
+                        <td colspan="5" class="text-center text-muted">Aucune livraison enregistrée.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<footer class="bg-dark text-white text-center py-3 mt-5">
+    <p>&copy; 2025 - JOCREA | Gestion des Livraisons</p>
+</footer>
+
+<script th:src="@{https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>
